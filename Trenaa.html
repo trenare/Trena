@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tren</title>
+<meta name="theme-color" content="#0e0e11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tren">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Tumma, pehmeät laatat, alapalkki. Valkoinen on ainoa korostus. */
+:root{background:#0e0e11;--bg:#0e0e11;--card:#1d1d22;--raise:#2c2c33;--fg:#f5f5f7;--muted:#9b9ba6;--line:#2a2a31;--dim:#3d3d46;--danger:#ff8a7d;--accent:#f5f5f7;--on:#0e0e11;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body{margin:0;min-height:100vh}
+main{max-width:440px;margin:0 auto;padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(110px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+h1,h2,h3,.big{font-family:Sora,system-ui,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:32px;letter-spacing:-.03em}h2{font-size:15px;color:var(--muted);margin-top:10px}h3{font-size:17px;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-size:13px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--raise);border-radius:14px;padding:11px 14px;font-weight:600;min-height:44px}
+.primary{background:var(--accent);color:var(--on);padding:17px;font-size:16px;border-radius:20px}
+.ghost{background:none;color:var(--muted);padding:8px;font-weight:500}
+.danger{color:var(--danger)}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.item{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:18px;padding:14px 16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row>*{min-width:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:52px;display:block;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.months{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center}
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--dim)}.dots i.on{background:var(--accent)}.dots i.empty{background:none}
+input{width:100%;min-width:0;background:var(--bg);border:0;border-radius:14px;padding:12px;font-size:16px}
+.set{background:var(--bg);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.slide{display:grid;grid-template-columns:1fr 84px 26px;align-items:center;column-gap:8px}
+.slide input.num{background:var(--card);text-align:right;padding:6px 10px;font:700 20px Sora,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.slide input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;background:none;padding:0;height:44px;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:var(--raise)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:var(--accent);border:0}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:var(--raise)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--accent);border:0}
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:12px}.widgets>*{min-width:0;margin:0}.widgets>.wide{grid-column:1/-1}
+.widgets button.card{min-height:0;font-weight:400;display:flex;flex-direction:column;justify-content:space-between}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font:700 26px Sora,system-ui,sans-serif}
+.ring span{width:76px;height:76px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:64px;align-items:end}.bars i{background:var(--accent);border-radius:5px;min-height:4px}.bars i.zero{background:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:99px;padding:8px 14px;min-height:36px;font-weight:500}
+.chips button.on{background:var(--accent);color:var(--on)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid button{padding:0;background:none;min-width:0}.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:16px;display:block}
+.photo{display:block;margin:0 auto;max-height:70vh;border-radius:20px}
+.file{background:var(--accent);color:var(--on);border-radius:20px;padding:17px;text-align:center;font-weight:600;cursor:pointer;position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}.file:focus-within{outline:2px solid var(--fg);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+svg{width:100%;height:auto}
+.gear{background:var(--card);border-radius:50%;width:44px;height:44px;padding:11px;flex:none}.gear svg{display:block}
+button.item,button.card{width:100%;text-align:left}
+.sheet{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.panel{background:var(--card);border-radius:28px 28px 0 0;width:100%;max-width:480px;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+.wheels{display:flex;gap:8px;position:relative}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:80px;height:40px;background:var(--raise);border-radius:12px}
+.wheel{position:relative;flex:1;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;padding-block:80px;scrollbar-width:none;text-align:center;font-variant-numeric:tabular-nums}
+.wheel div{height:40px;line-height:40px;scroll-snap-align:center;color:var(--muted);cursor:pointer;white-space:nowrap}.wheel div.on{color:var(--fg);font-weight:600}
+.wheel.wide{flex:2}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+nav button{flex:1;max-width:146px;background:none;color:var(--muted)}nav button.on{color:var(--fg);background:var(--card)}
+</style>
+</head>
+<body>
+<main id="app"><h1>Tren</h1></main>
+<script>
+(()=>{
+const KEY='tren', app=document.getElementById('app');
+const mk=(name,list)=>({id:'t'+name,name,exercises:list.split('|').map(n=>({name:n,sets:[1,2,3].map(()=>({kg:'',reps:10}))}))});
+const defaultTemplates=()=>[mk('Rintapäivä','Penkkipunnerrus tangolla|Vinopenkki käsipainoilla|Peck deck|Ojentajapunnerrus taljassa köydellä'),
+  mk('Selkäpäivä','Ylätalja leveä ote|Kulmasoutu tangolla|Alatalja|Hauiskääntö mutkatangolla'),
+  mk('Jalkapäivä','Takakyykky|Jalkaprässi|Reiden ojennus|Reiden koukistus istuen|Pohjenousu seisten')];
+const ACCENTS={Valkoinen:['#f5f5f7','#0e0e11'],Lime:['#c8f24a','#10140a'],Sininen:['#7cb7ff','#08121f'],Oranssi:['#ffa24a','#1c0f04'],Pinkki:['#ff8fc7','#210a15']};
+const WIDGETS={week:'Viikkotavoite',month:'Tämä kuukausi',calendar:'Kalenteri',volume:'Nostettu 7 päivässä',last:'Viime treeni',streak:'Viikkoputki',total:'Treenit yhteensä',record:'Ennätys',weight:'Kehonpaino',food:'Syönnit tänään',photos:'Edistymiskuvat'};
+const DEFAULTS={accent:'Valkoinen',step:2.5,reps:10,sets:3,goal:3,record:'',widgets:['week','month','calendar','volume','last','weight','food','photos']};
+const cfg=()=>({...DEFAULTS,...state.settings});
+let state={templates:defaultTemplates(),backup:null,active:null,history:[],custom:[],settings:{},weights:[],meals:{}}, status='', confirmKey=null, timer=null, alertText='', notice='', incoming=null;
+let view='home', group='Kaikki', query='', detail=null, editing=null;
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(k=>k!=null));return e};
+const btn=(text,cls,fn)=>el('button',{type:'button',textContent:text,className:cls,onclick:fn});
+const fmt=t=>new Date(t).toLocaleDateString('fi-FI',{weekday:'short',day:'numeric',month:'numeric'});
+const num=v=>parseFloat(String(v).replace(',','.'))||0;
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+
+const byStart=(x,y)=>y.start-x.start;
+function store(){
+  clearTimeout(timer);timer=null;
+  try{localStorage.setItem(KEY,JSON.stringify(state));if(status){status='';render()}return true}
+  catch{status='Tallennus puhelimeen ei onnistunut. Vapauta tilaa tai poista yksityinen selaus käytöstä.';render();return false}
+}
+// id kertoo vain mitä muuttui; koko tila tallennetaan kerralla
+function save(id,now=true){clearTimeout(timer);if(now)store();else timer=setTimeout(store,300)}
+function confirmBtn(key,label,fn){
+  return btn(confirmKey===key?'Vahvista poisto':label,'ghost'+(confirmKey===key?' danger':''),()=>{
+    if(confirmKey===key){confirmKey=null;fn()}else confirmKey=key; render();
+  });
+}
+const current=()=>editing||state.active;
+const keep=(now=true)=>{if(!editing)save('active',now)};
+const TEN=6e5, round10=t=>Math.round(t/TEN)*TEN;
+const pad=n=>String(n).padStart(2,'0');
+const clock=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const times=w=>w.end?`${clock(w.start)}–${clock(w.end)}`:`klo ${clock(w.start)}`;
+function wheel(title,columns,done){
+  const picked=columns.map(c=>c.index);
+  const wheels=columns.map((c,n)=>{
+    const box=el('div',{className:'wheel'+(c.wide?' wide':''),tabIndex:0,role:'listbox',ariaLabel:c.label});
+    const mark=()=>[...box.children].forEach((x,i)=>{x.className=i===picked[n]?'on':'';x.ariaSelected=i===picked[n]});
+    const move=i=>{picked[n]=Math.max(0,Math.min(c.items.length-1,i));box.scrollTop=picked[n]*40;mark()};
+    c.items.forEach((t,i)=>box.append(el('div',{textContent:t,role:'option',onclick:()=>move(i)})));
+    box.onscroll=()=>{picked[n]=Math.max(0,Math.min(c.items.length-1,Math.round(box.scrollTop/40)));mark()};
+    box.onkeydown=e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(d){e.preventDefault();move(picked[n]+d)}};
+    box.start=()=>move(c.index);return box;
+  });
+  const sheet=el('div',{className:'sheet',onclick:e=>{if(e.target===sheet)sheet.remove()}},
+    el('div',{className:'panel',role:'dialog',ariaLabel:title},el('div',{className:'row'},el('h3',{textContent:title}),btn('Peruuta','ghost',()=>sheet.remove())),
+      el('div',{className:'wheels'},...wheels),btn('Valmis','primary',()=>{sheet.remove();done(picked)})));
+  document.body.append(sheet);wheels.forEach(w=>w.start());
+}
+const HOURS=[...Array(24).keys()].map(pad), MINS=['00','10','20','30','40','50'];
+function pickStart(){
+  const t=new Date(round10(current().start));
+  const days=[...Array(91).keys()].map(i=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-90+i);return d});
+  let index=days.findIndex(d=>d.toDateString()===t.toDateString());
+  if(index<0){days.unshift(new Date(t));index=0}
+  wheel('Aloitusaika',[{label:'Päivä',wide:true,items:days.map(d=>fmt(d)),index},{label:'Tunti',items:HOURS,index:t.getHours()},{label:'Minuutti',items:MINS,index:t.getMinutes()/10|0}],([d,h,m])=>{
+    const w=current();if(!w)return;
+    const n=new Date(days[d]);n.setHours(h,m*10,0,0);
+    const length=w.end?w.end-w.start:0;w.start=n.getTime();if(w.end)w.end=w.start+length;keep();render();
+  });
+}
+function pickEnd(){
+  const w0=current(), t=new Date(round10(w0.end||Date.now()));
+  wheel('Lopetusaika',[{label:'Tunti',items:HOURS,index:t.getHours()},{label:'Minuutti',items:MINS,index:t.getMinutes()/10|0}],([h,m])=>{
+    const w=current();if(!w)return;
+    const n=new Date(w.start);n.setHours(h,m*10,0,0);
+    if(n.getTime()<w.start)n.setDate(n.getDate()+1);
+    w.end=n.getTime();keep();render();
+  });
+}
+const LIB={
+Rinta:'Penkkipunnerrus tangolla|Penkkipunnerrus käsipainoilla|Vinopenkki tangolla|Vinopenkki käsipainoilla|Vinopenkki Smith-laitteessa|Alavinopenkki|Rintaprässi laitteessa|Vinorintaprässi laitteessa|Peck deck|Ristikkäistalja ylhäältä|Ristikkäistalja alhaalta|Flyes käsipainoilla|Dippi|Punnerrus',
+Selkä:'Leuanveto myötäotteella|Leuanveto vastaotteella|Avustettu leuanveto|Ylätalja leveä ote|Ylätalja kapea ote|Ylätalja vastaote|Alatalja|Kulmasoutu tangolla|Kulmasoutu käsipainolla|T-tankosoutu|Soutulaite rintatuella|Hammer-soutu|Suorin käsin veto taljassa|Maastaveto|Selänojennus',
+Olkapäät:'Pystypunnerrus tangolla|Pystypunnerrus käsipainoilla|Olkapääprässi laitteessa|Arnold-punnerrus|Vipunosto sivulle käsipainoilla|Vipunosto sivulle taljassa|Vipunosto sivulle laitteessa|Vipunosto eteen|Takaolkapäät peck deckissä|Face pull|Pystysoutu|Olankohautus',
+Hauis:'Hauiskääntö tangolla|Hauiskääntö mutkatangolla|Hauiskääntö käsipainoilla|Vinopenkkihauiskääntö|Hammerkääntö|Scott-penkki|Hauiskääntö laitteessa|Hauiskääntö taljassa|Keskityskääntö',
+Ojentajat:'Ojentajapunnerrus taljassa köydellä|Ojentajapunnerrus taljassa tangolla|Ranskalainen punnerrus|Pään yli ojennus taljassa|Pään yli ojennus käsipainolla|Kapea penkkipunnerrus|Dippilaite|Ojentajalaite',
+Jalat:'Takakyykky|Etukyykky|Smith-kyykky|Hack-kyykky|Jalkaprässi|Bulgarialainen askelkyykky|Askelkyykky|Goblet-kyykky|Reiden ojennus|Reiden koukistus istuen|Reiden koukistus maaten|Romanialainen maastaveto|Sumomaastaveto|Lantionnosto|Lähentäjälaite|Loitontajalaite|Pohjenousu seisten|Pohjenousu istuen',
+Keskivartalo:'Vatsarutistus laitteessa|Taljarutistus|Jalkojen nosto roikkuen|Vatsarulla|Kiertoliike taljassa|Lankku (sekunnit)'};
+const GROUPS=Object.keys(LIB);
+const library=()=>{
+  const all=GROUPS.flatMap(g=>LIB[g].split('|').map(name=>({name,group:g}))).concat(state.custom);
+  const known=new Set(all.map(x=>x.name.toLowerCase()));
+  const old=[...(state.active?[state.active]:[]),...state.history].flatMap(w=>w.exercises.map(e=>e.name));
+  [...new Set(old)].forEach(name=>{if(!known.has(name.toLowerCase()))all.push({name,group:'Muut'})});
+  return all;
+};
+const same=(a,b)=>a.toLowerCase()===b.toLowerCase();
+const entries=name=>state.history.flatMap(w=>w.exercises.filter(e=>same(e.name,name)).map(e=>({start:w.start,sets:e.sets})));
+const setsText=s=>s.map(x=>`${x.kg||0} kg × ${x.reps||0}`).join(', ');
+const go=(v,d=null)=>{view=v;detail=d;confirmKey=null;alertText='';notice='';incoming=null;render();scrollTo(0,0)};
+
+function addExercise(name){
+  const prev=entries(name)[0];
+  current().exercises.push({name,sets:prev?prev.sets.map(s=>({...s})):Array.from({length:cfg().sets},()=>({kg:'',reps:cfg().reps}))});
+  query='';keep();go('workout');
+}
+function addOwn(){
+  const name=query.trim(); if(!name)return;
+  const found=library().find(x=>same(x.name,name));
+  if(!found){state.custom.push({name,group:group==='Kaikki'?'Muut':group});save('custom')}
+  addExercise(found?found.name:name);
+}
+function startWorkout(t){
+  editing=null;
+  const exercises=t?t.exercises.map(e=>{const prev=entries(e.name)[0]?.sets;return {name:e.name,sets:e.sets.map((x,j)=>({...(prev?prev[j]||prev[prev.length-1]:x)}))}}):[];
+  state.active={start:round10(Date.now()),exercises};save();go('workout');
+}
+const copy=x=>JSON.parse(JSON.stringify(x));
+const editTemplate=(t,isNew)=>{editing={...copy(t),template:true,isNew,start:Date.now()};go('workout')};
+function saveTemplate(){
+  const t=current(), name=t.name.trim();
+  if(!name||!t.exercises.length){alertText='Anna pohjalle nimi ja lisää vähintään yksi liike.';render();return}
+  const clean={id:t.id,name,exercises:t.exercises};
+  const i=state.templates.findIndex(x=>x.id===t.id);
+  if(i<0)state.templates.push(clean);else state.templates[i]=clean;
+  editing=null;save('templates');go('templates');
+}
+function finish(){
+  const w=current();
+  if(w.template)return saveTemplate();
+  const done=w.exercises.map(e=>({...e,sets:e.sets.filter(x=>num(x.reps)>0)})).filter(e=>e.sets.length);
+  if(editing){
+    if(!done.length){confirmKey=null;alertText='Treenissä pitää olla vähintään yksi sarja. Voit poistaa koko treenin historiasta.';render();return}
+    w.exercises=done;
+    state.history=state.history.map(x=>x.id===w.id?w:x).sort(byStart);
+    editing=null;save(w.id);go('history');return;
+  }
+  state.active=null;
+  if(done.length){
+    w.exercises=done;w.id='w'+Date.now();
+    if(!w.end){w.end=round10(Date.now());if(w.end<=w.start||w.end-w.start>6*36e5)w.end=null}
+    state.history.push(w);state.history.sort(byStart);save(w.id);
+  }
+  save();go('home');
+}
+function slider(s,k,step,base,label,unit,id){
+  const top=()=>Math.max(base,Math.ceil(num(s[k])*1.5/step)*step);
+  const range=el('input',{type:'range',min:0,max:top(),step,value:num(s[k]),ariaLabel:`${label}, liukusäädin`,id:id+'r'});
+  const box=el('input',{className:'num',id,inputMode:'decimal',value:s[k],placeholder:'0',ariaLabel:label});
+  range.oninput=()=>{s[k]=Number(range.value);box.value=s[k];keep(false)};
+  box.oninput=()=>{s[k]=box.value.replace(',','.');range.max=top();range.value=num(s[k]);keep(false)};
+  // asteikko levenee, kun säädin vedetään loppuun
+  range.onchange=()=>{range.max=top();range.value=num(s[k])};
+  return el('div',{className:'slide'},el('span',{className:'muted',textContent:k==='kg'?'Paino':'Toistot'}),box,el('span',{className:'muted',textContent:unit}),range);
+}
+function months(){
+  const days=new Set(state.history.map(w=>new Date(w.start).toDateString())), now=new Date();
+  return el('div',{className:'card'},el('div',{className:'months'},...[2,1,0].map(back=>{
+    const first=new Date(now.getFullYear(),now.getMonth()-back,1), count=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+    const dots=el('div',{className:'dots'});
+    for(let i=0;i<(first.getDay()+6)%7;i++)dots.append(el('i',{className:'empty'}));
+    for(let d=1;d<=count;d++)dots.append(el('i',{className:days.has(new Date(first.getFullYear(),first.getMonth(),d).toDateString())?'on':''}));
+    const name=first.toLocaleDateString('fi-FI',{month:'long'});
+    return el('div',{},el('span',{className:'muted',textContent:name[0].toUpperCase()+name.slice(1)}),dots);
+  })));
+}
+const tile=(n,label)=>el('div',{className:'card'},el('div',{},el('span',{className:'big',textContent:n}),el('span',{className:'muted',textContent:label})));
+function chart(list,title='Raskain sarja per treeni'){
+  const v=list.slice(0,12).reverse().map(x=>Math.max(...x.sets.map(s=>num(s.kg))));
+  const lo=Math.min(...v), hi=Math.max(...v), pts=v.map((y,i)=>[10+i*300/(v.length-1),hi===lo?45:80-(y-lo)/(hi-lo)*70]);
+  const box=el('div',{className:'card'},el('div',{className:'row muted'},el('span',{textContent:title}),el('span',{textContent:`${lo}–${hi} kg`})));
+  const g=el('div');
+  g.innerHTML=`<svg viewBox="0 0 320 90" role="img" aria-label="Painon kehitys"><polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${pts.join(' ')}"/>${pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--accent)"/>`).join('')}</svg>`;
+  box.append(g);return box;
+}
+
+const timeButton=(label,value,fn)=>{const b=btn('','item',fn);b.append(el('span',{},el('span',{className:'muted',textContent:label}),el('br'),el('strong',{textContent:value})));return b};
+const saveSetting=(k,v)=>{state.settings={...state.settings,[k]:v};save('settings');render()};
+const num1=n=>String(n).replace('.',',');
+const mealList=()=>Object.values(state.meals).flat().sort((a,b)=>b.t-a.t);
+const mealKey=t=>{const d=new Date(t);return `meals-${d.getFullYear()}-${pad(d.getMonth()+1)}`};
+const draft={kg:'',food:'',kcal:'',protein:''};
+const field=(k,placeholder,mode)=>el('input',{id:'d-'+k,value:draft[k],placeholder,ariaLabel:placeholder,inputMode:mode,maxLength:80,oninput:e=>draft[k]=e.target.value});
+const arr=x=>Array.isArray(x)?x:[];
+const str=x=>String(x??'').slice(0,80);
+const cleanSets=s=>arr(s).map(x=>({kg:x.kg===''?'':num(x.kg),reps:x.reps===''?'':num(x.reps)}));
+const cleanWorkout=w=>({id:w.id?str(w.id):undefined,start:Number(w.start),end:Number(w.end)||null,exercises:arr(w.exercises).map(e=>({name:str(e.name),sets:cleanSets(e.sets)}))});
+function cleanSettings(x){
+  const pick=(v,list,d)=>list.includes(v)?v:d;
+  return {weight:!!x.weight,food:!!x.food,photos:!!x.photos,accent:pick(x.accent,Object.keys(ACCENTS),DEFAULTS.accent),
+    step:pick(x.step,[1,2,2.5,5],2.5),reps:pick(x.reps,[5,8,10,12,15],10),sets:pick(x.sets,[1,2,3,4,5],3),goal:pick(x.goal,[1,2,3,4,5,6,7],3),
+    record:str(x.record),widgets:Array.isArray(x.widgets)?[...new Set(x.widgets.filter(k=>WIDGETS[k]))]:[...DEFAULTS.widgets]};
+}
+function clean(d){
+  if(!d||!Array.isArray(d.history))throw new Error();
+  const meals={};
+  Object.entries(d.meals||{}).forEach(([k,v])=>{if(/^meals-\d{4}-\d{2}$/.test(k))meals[k]=arr(v).map(m=>({t:Number(m.t),name:str(m.name),kcal:num(m.kcal),protein:num(m.protein)}))});
+  return {active:d.active?cleanWorkout(d.active):null,
+    history:d.history.map(cleanWorkout).filter(w=>w.start).map(w=>({...w,id:w.id||'w'+w.start})).sort(byStart),
+    custom:arr(d.custom).map(x=>({name:str(x.name),group:str(x.group)})),
+    settings:cleanSettings(d.settings||{}),
+    templates:Array.isArray(d.templates)?d.templates.map(t=>({id:str(t.id),name:str(t.name),exercises:cleanWorkout(t).exercises})):defaultTemplates(),
+    weights:arr(d.weights).map(x=>({t:Number(x.t),kg:num(x.kg)})),meals,backup:Number(d.backup)||null};
+}
+const day=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const readable=()=>'Tren – treenit\n\n'+state.history.map(w=>`${new Date(w.start).toLocaleDateString('fi-FI')} ${times(w)}\n`+w.exercises.map(e=>`  ${e.name}: ${setsText(e.sets)}`).join('\n')).join('\n\n')+
+  (state.weights.length?'\n\nKehonpaino\n'+state.weights.map(x=>`  ${new Date(x.t).toLocaleDateString('fi-FI')}: ${num1(x.kg)} kg`).join('\n'):'')+
+  (mealList().length?'\n\nSyönnit\n'+mealList().map(m=>`  ${new Date(m.t).toLocaleDateString('fi-FI')} ${clock(m.t)} ${m.name}${m.kcal?', '+m.kcal+' kcal':''}${m.protein?', '+num1(m.protein)+' g proteiinia':''}`).join('\n'):'')+'\n';
+async function send(name,text,isBackup){
+  const file=new File([text],name,{type:'text/plain'});
+  const done=message=>{if(isBackup){state.backup=Date.now();store()}notice=message;render()};
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});done('Tiedosto jaettu. Tarkista, että viesti lähti.')}
+    catch(e){if(e.name!=='AbortError'){notice='Jakaminen ei onnistunut. Yritä uudelleen.';render()}}
+    return;
+  }
+  const a=el('a',{href:URL.createObjectURL(file),download:name});document.body.append(a);a.click();a.remove();
+  done('Tiedosto ladattiin. Liitä se sähköpostiin.');
+}
+function backupCards(){
+  const input=el('input',{type:'file',id:'restore',accept:'.txt,.json,text/plain,application/json',ariaLabel:'Valitse varmuuskopio',onchange:async e=>{
+    const f=e.target.files[0];if(!f)return;
+    try{incoming=clean(JSON.parse(await f.text()));notice=''}catch{incoming=null;notice='Tämä tiedosto ei ole Tren-varmuuskopio.'}
+    render();
+  }});
+  const out=[el('h2',{textContent:'Varmuuskopio'}),
+    el('p',{className:'muted',textContent:state.backup?'Viimeksi jaettu '+new Date(state.backup).toLocaleDateString('fi-FI'):'Et ole vielä tehnyt varmuuskopiota.'}),
+    btn('Lähetä varmuuskopio','primary',()=>send(`tren-varmuuskopio-${day()}.txt`,JSON.stringify(state),true)),
+    btn('Lähetä treenit luettavana tekstinä','',()=>send(`tren-treenit-${day()}.txt`,readable(),false)),
+    el('p',{className:'muted',textContent:'Valitse jakovalikosta sähköposti ja lähetä viesti itsellesi. Edistymiskuvat lähetetään erikseen kuvien näkymästä.'}),
+    el('div',{className:'card'},el('strong',{textContent:'Palauta varmuuskopiosta'}),input)];
+  if(incoming)out.push(el('div',{className:'card'},el('span',{textContent:`Tiedostossa on ${incoming.history.length} treeniä. Palautus korvaa puhelimen nykyiset tiedot (${state.history.length} treeniä).`}),
+    btn('Korvaa nykyiset tiedot','',()=>{const old=state;state=incoming;if(store()){incoming=null;editing=null;notice='Tiedot palautettu.'}else state=old;render()}),
+    btn('Peruuta','ghost',()=>{incoming=null;render()})));
+  if(notice)out.push(el('p',{role:'status',textContent:notice}));
+  return out;
+}
+// Kuvat ovat IndexedDB:ssä, koska ne eivät mahdu muiden tietojen sekaan
+let photos=null, photoError='', busy=false;
+let dbPromise=null;
+const openDb=()=>dbPromise||(dbPromise=new Promise((ok,no)=>{const r=indexedDB.open('tren',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbPromise=null;no(r.error)}}));
+async function tx(mode,fn){
+  const db=await openDb();
+  return new Promise((ok,no)=>{const t=db.transaction('photos',mode), r=fn(t.objectStore('photos'));t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(t.error)});
+}
+const withUrl=p=>({...p,url:URL.createObjectURL(p.blob)});
+async function loadPhotos(){
+  try{photos=(await tx('readonly',o=>o.getAll())).sort((a,b)=>b.t-a.t).map(withUrl);photoError=''}
+  catch{photos=[];photoError='Kuvia ei voitu avata. Yksityinen selaus voi estää tallennuksen.'}
+  render();
+}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=el('canvas',{width:Math.round(img.naturalWidth*k),height:Math.round(img.naturalHeight*k)});
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85));
+  }finally{URL.revokeObjectURL(url)}
+}
+async function addPhotos(files){
+  busy=true;photoError='';render();
+  let failed=0;
+  for(const f of files){
+    try{
+      // Trenistä lähetetyn kuvan päivämäärä luetaan tiedostonimestä
+      const m=f.name.match(/tren-kuva-(\d{4})-(\d\d)-(\d\d)/);
+      const t=m?new Date(+m[1],m[2]-1,+m[3],12).getTime():Date.now();
+      const p={id:Date.now()+'-'+Math.random().toString(36).slice(2),t,blob:await shrink(f)};
+      await tx('readwrite',o=>o.put(p));
+      photos.push(withUrl(p));
+    }catch{failed++}
+  }
+  photos.sort((a,b)=>b.t-a.t);busy=false;
+  if(failed)photoError=`${failed} kuvaa ei voitu tallentaa. Kokeile toista kuvaa tai vapauta tilaa.`;
+  render();
+}
+const photoFile=(p,i)=>{const d=new Date(p.t);return new File([p.blob],`tren-kuva-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}-${i+1}.jpg`,{type:'image/jpeg'})};
+async function sharePhotos(list){
+  const files=list.map(photoFile);notice='';
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files})}catch(e){if(e.name!=='AbortError'){notice='Jakaminen ei onnistunut. Kokeile lähettää kuvat yksi kerrallaan.';render()}}
+  }else if(files.length===1){
+    const a=el('a',{href:list[0].url,download:files[0].name});document.body.append(a);a.click();a.remove();
+  }else{notice='Näin monta kuvaa ei voi jakaa kerralla. Avaa kuva ja lähetä se yksittäin.';render()}
+}
+async function removePhoto(p){
+  try{await tx('readwrite',o=>o.delete(p.id));URL.revokeObjectURL(p.url);photos=photos.filter(x=>x!==p);go('photos')}
+  catch{photoError='Kuvan poisto ei onnistunut.';render()}
+}
+const GEAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.3 2.5h3.4l.5 2.7 1.7 1 2.6-.9 1.7 2.9-2.1 1.8v2l2.1 1.8-1.7 2.9-2.6-.9-1.7 1-.5 2.7h-3.4l-.5-2.7-1.7-1-2.6.9-1.7-2.9L5.9 12v-2L3.8 8.2l1.7-2.9 2.6.9 1.7-1z" transform="translate(0 .5)"/><circle cx="12" cy="11.5" r="3"/></svg>';
+const monday=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+const volume=w=>w.exercises.reduce((n,e)=>n+e.sets.reduce((m,x)=>m+num(x.kg)*num(x.reps),0),0);
+function widget(k){
+  const h=state.history, c=cfg(), now=new Date(), label=t=>el('span',{className:'muted',textContent:t});
+  const box=(to,wide,...kids)=>{const b=to?btn('','card',()=>go(to)):el('div',{className:'card'});if(wide)b.classList.add('wide');b.append(...kids);return b};
+  const number=(n,text,to)=>box(to,false,el('span',{className:'big',textContent:n}),label(text));
+  if(k==='week'){
+    const n=h.filter(w=>w.start>=monday(now).getTime()).length, ring=el('div',{className:'ring'},el('span',{textContent:`${n}/${c.goal}`}));
+    ring.style.background=`conic-gradient(var(--accent) ${Math.min(1,n/c.goal)*360}deg,var(--raise) 0)`;
+    return box(null,false,ring,label('treeniä tällä viikolla'));
+  }
+  if(k==='month')return number(h.filter(w=>{const d=new Date(w.start);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).length,'treeniä tässä kuussa');
+  if(k==='calendar'){const m=months();m.classList.add('wide');return m}
+  if(k==='volume'){
+    const days=[6,5,4,3,2,1,0].map(back=>{const d=new Date();d.setDate(d.getDate()-back);return h.filter(w=>new Date(w.start).toDateString()===d.toDateString()).reduce((n,w)=>n+volume(w),0)});
+    const top=Math.max(...days,1), bars=el('div',{className:'bars'},...days.map(v=>{const i=el('i',{className:v?'':'zero'});i.style.height=v/top*100+'%';return i}));
+    return box(null,true,el('div',{className:'row'},label('Nostettu 7 päivässä'),el('strong',{textContent:Math.round(days.reduce((a,b)=>a+b,0)).toLocaleString('fi-FI')+' kg'})),bars);
+  }
+  if(k==='last'){const w=h[0];return box(w?'history':null,true,label('Viime treeni'),el('strong',{textContent:w?`${fmt(w.start)} ${times(w)}`:'Ei vielä treenejä'}),label(w?w.exercises.map(e=>e.name).join(', '):'Aloita ensimmäinen yltä.'))}
+  if(k==='streak'){
+    const weeks=new Set(h.map(w=>monday(w.start).getTime())), d=monday(now);let n=0;
+    if(!weeks.has(d.getTime()))d.setDate(d.getDate()-7);
+    while(weeks.has(d.getTime())){n++;d.setDate(d.getDate()-7)}
+    return number(n,'viikkoa putkeen');
+  }
+  if(k==='total')return number(h.length,'treeniä yhteensä');
+  if(k==='record'){const list=c.record?entries(c.record):[];return number(list.length?num1(Math.max(...list.flatMap(x=>x.sets.map(s=>num(s.kg))))):'–',c.record?`ennätys kg, ${c.record}`:'valitse liike widgettien muokkauksesta','layout')}
+  if(k==='weight')return number(state.weights[0]?num1(state.weights[0].kg):'+','kehonpaino, kg','weight');
+  if(k==='food')return number(mealList().filter(m=>new Date(m.t).toDateString()===now.toDateString()).length,'syöntiä tänään','food');
+  return number(photos?photos.length:0,'edistymiskuvaa','photos');
+}
+const views={
+photos(out){
+  out.push(btn('‹ Takaisin','ghost',()=>go('home')),el('h1',{textContent:'Edistymiskuvat'}));
+  if(!photos){out.push(el('p',{className:'muted',textContent:'Ladataan kuvia…'}));return}
+  const input=el('input',{type:'file',accept:'image/*',multiple:true,id:'add-photo',disabled:busy,onchange:e=>addPhotos([...e.target.files])});
+  out.push(el('label',{className:'file'},busy?'Tallennetaan…':'Lisää kuva',input));
+  if(photoError)out.push(el('p',{className:'muted danger',textContent:photoError}));
+  if(!photos.length){out.push(el('p',{className:'muted',textContent:'Ota kuva tai valitse puhelimesta. Samassa asennossa ja valossa otetut kuvat on helpointa verrata.'}));return}
+  const grid=el('div',{className:'grid'});
+  photos.forEach(p=>{const b=btn('','',()=>go('photo',p.id));b.append(el('img',{src:p.url,alt:'Kuva '+fmt(p.t)}),el('span',{className:'muted',textContent:new Date(p.t).toLocaleDateString('fi-FI')}));grid.append(b)});
+  out.push(grid,btn('Lähetä kaikki kuvat','',()=>sharePhotos(photos)),
+    el('p',{className:'muted',textContent:'Kuvat eivät ole mukana varmuuskopiotiedostossa. Lähetä ne tästä erikseen.'}));
+  if(notice)out.push(el('p',{role:'status',textContent:notice}));
+},
+photo(out){
+  const p=photos&&photos.find(x=>x.id===detail);
+  if(!p){view='photos';return views.photos(out)}
+  out.push(btn('‹ Takaisin','ghost',()=>go('photos')),el('h1',{textContent:new Date(p.t).toLocaleDateString('fi-FI')}),
+    el('img',{className:'photo',src:p.url,alt:'Edistymiskuva'}),btn('Lähetä kuva','',()=>sharePhotos([p])),
+    confirmBtn('photo'+p.id,'Poista kuva',()=>removePhoto(p)));
+  if(photoError)out.push(el('p',{className:'muted danger',textContent:photoError}));
+  if(notice)out.push(el('p',{role:'status',textContent:notice}));
+},
+home(out){
+  const gear=btn('','gear',()=>go('settings'));gear.ariaLabel='Asetukset';
+  gear.innerHTML=GEAR;
+  out.push(el('div',{className:'row'},el('h1',{textContent:'Tren'}),gear),
+    btn(state.active?'Jatka treeniä':'Aloita treeni','primary',()=>go(state.active?'workout':'start')));
+  const c=cfg(), shown=c.widgets.filter(k=>!['weight','food','photos'].includes(k)||c[k]).map(k=>widget(k));
+  // yksinäinen puolikas levitetään koko riville
+  let open=null;
+  shown.forEach(w=>{if(w.classList.contains('wide')){if(open)open.classList.add('wide');open=null}else open=open?null:w});
+  if(open)open.classList.add('wide');
+  out.push(el('div',{className:'widgets'},...shown),
+    el('div',{className:'row'},btn('Treenipohjat','',()=>go('templates')),btn('Muokkaa widgettejä','',()=>go('layout'))));
+},
+layout(out){
+  out.push(btn('‹ Takaisin','ghost',()=>go('home')),el('h1',{textContent:'Widgetit'}));
+  const c=cfg(), list=c.widgets, set=v=>saveSetting('widgets',v);
+  list.forEach((k,i)=>{
+    const tools=el('div',{className:'row'});
+    if(i){const up=btn('↑','',()=>{const v=[...list];v.splice(i-1,0,v.splice(i,1)[0]);set(v)});up.ariaLabel=`Siirrä ${WIDGETS[k]} ylemmäs`;tools.append(up)}
+    tools.append(btn('Piilota','ghost',()=>set(list.filter(x=>x!==k))));
+    const off=['weight','food','photos'].includes(k)&&!c[k];
+    out.push(el('div',{className:'item'},el('span',{textContent:WIDGETS[k]+(off?' (pois asetuksista)':'')}),tools));
+  });
+  const hidden=Object.keys(WIDGETS).filter(k=>!list.includes(k));
+  if(hidden.length)out.push(el('h2',{textContent:'Lisää widget'}),el('div',{className:'chips'},...hidden.map(k=>btn('+ '+WIDGETS[k],'',()=>set([...list,k])))));
+  if(list.includes('record')){
+    const names=[...new Set(state.history.flatMap(w=>w.exercises.map(e=>e.name)))];
+    out.push(el('h2',{textContent:'Minkä liikkeen ennätys?'}),names.length?el('div',{className:'chips'},...names.map(n=>btn(n,c.record===n?'on':'',()=>saveSetting('record',n)))):el('p',{className:'muted',textContent:'Liikkeet näkyvät tässä ensimmäisen treenin jälkeen.'}));
+  }
+},
+settings(out){
+  out.push(btn('‹ Takaisin','ghost',()=>go('home')),el('h1',{textContent:'Asetukset'}));
+  [['weight','Kehonpainon seuranta'],['food','Syöntien seuranta'],['photos','Edistymiskuvat']].forEach(([k,label])=>{
+    const on=!!state.settings[k], b=btn('','item',()=>saveSetting(k,!on));
+    b.id='set-'+k;b.setAttribute('aria-pressed',on);
+    b.append(el('span',{textContent:label}),el('strong',{className:on?'':'muted',textContent:on?'Päällä':'Pois'}));out.push(b);
+  });
+  out.push(el('p',{className:'muted',textContent:'Seurannan sulkeminen piilottaa sen, mutta merkinnät säilyvät.'}));
+  const choose=(title,key,options,show=String)=>out.push(el('h2',{textContent:title}),el('div',{className:'chips'},...options.map(v=>{const b=btn(show(v),cfg()[key]===v?'on':'',()=>saveSetting(key,v));b.setAttribute('aria-pressed',cfg()[key]===v);return b})));
+  choose('Korostusväri','accent',Object.keys(ACCENTS));
+  choose('Painosäätimen porras','step',[1,2,2.5,5],v=>num1(v)+' kg');
+  choose('Sarjoja uudelle liikkeelle','sets',[1,2,3,4,5]);
+  choose('Toistoja uudelle liikkeelle','reps',[5,8,10,12,15]);
+  choose('Treenitavoite viikossa','goal',[1,2,3,4,5,6,7]);
+  out.push(el('h2',{textContent:'Sisältö'}),btn('Treenipohjat','item',()=>go('templates')),btn('Kotinäkymän widgetit','item',()=>go('layout')),...backupCards());
+},
+weight(out){
+  out.push(btn('‹ Takaisin','ghost',()=>go('home')),el('h1',{textContent:'Kehonpaino'}),
+    el('form',{className:'row',onsubmit:e=>{e.preventDefault();const kg=num(draft.kg);if(kg<=0)return;
+      state.weights.unshift({t:Date.now(),kg});draft.kg='';save('weights');render()}},field('kg','Paino (kg)','decimal'),el('button',{textContent:'Lisää'})));
+  const w=state.weights;
+  if(!w.length){out.push(el('p',{className:'muted',textContent:'Ensimmäinen punnitus näkyy tässä.'}));return}
+  if(w.length>1)out.push(chart(w.map(x=>({sets:[{kg:x.kg}]})),'Viimeisimmät punnitukset'));
+  w.slice(0,60).forEach((x,i)=>out.push(el('div',{className:'card'},el('div',{className:'row'},el('span',{textContent:fmt(x.t)}),el('strong',{textContent:num1(x.kg)+' kg'}),
+    confirmBtn('kg'+x.t,'Poista',()=>{state.weights.splice(i,1);save('weights')})))));
+},
+food(out){
+  out.push(btn('‹ Takaisin','ghost',()=>go('home')),el('h1',{textContent:'Syönnit'}),
+    el('form',{className:'card',onsubmit:e=>{e.preventDefault();const name=draft.food.trim();if(!name)return;
+      const t=Date.now(), k=mealKey(t);(state.meals[k]=state.meals[k]||[]).unshift({t,name,kcal:num(draft.kcal),protein:num(draft.protein)});
+      draft.food=draft.kcal=draft.protein='';save(k);render()}},field('food','Mitä söit?','text'),
+      el('div',{className:'row'},field('kcal','kcal (valinn.)','numeric'),field('protein','Proteiini g (valinn.)','decimal')),el('button',{textContent:'Lisää'})));
+  const all=mealList().slice(0,100);
+  if(!all.length)out.push(el('p',{className:'muted',textContent:'Merkitsemäsi syönnit näkyvät tässä päivittäin.'}));
+  let day='';
+  all.forEach(m=>{
+    const d=new Date(m.t).toDateString();
+    if(d!==day){day=d;const same=mealList().filter(x=>new Date(x.t).toDateString()===d);
+      const kcal=same.reduce((n,x)=>n+x.kcal,0), protein=same.reduce((n,x)=>n+x.protein,0);
+      out.push(el('h2',{textContent:[fmt(m.t),kcal?`${kcal} kcal`:'',protein?`${num1(protein)} g proteiinia`:''].filter(Boolean).join(' · ')}))}
+    out.push(el('div',{className:'card'},el('div',{className:'row'},el('div',{},el('strong',{textContent:m.name}),
+      el('div',{className:'muted',textContent:[clock(m.t),m.kcal?m.kcal+' kcal':'',m.protein?num1(m.protein)+' g':''].filter(Boolean).join(' · ')})),
+      confirmBtn('m'+m.t,'Poista',()=>{const k=mealKey(m.t);state.meals[k]=state.meals[k].filter(x=>x.t!==m.t);save(k)}))));
+  });
+},
+workout(out){
+  const a=current(); if(!a){view='home';return views.home(out)}
+  const tpl=a.template;
+  out.push(el('div',{className:'row'},el('h1',{textContent:tpl?'Treenipohja':editing?'Muokkaa':'Treeni'}),
+    editing?btn('Peruuta','ghost',()=>{editing=null;go(tpl?'templates':'history')}):confirmBtn('cancel','Hylkää',()=>{state.active=null;save();view='home'})));
+  if(tpl)out.push(el('input',{id:'tname',value:a.name,placeholder:'Nimi, esim. Rintapäivä',ariaLabel:'Pohjan nimi',maxLength:40,oninput:e=>a.name=e.target.value}));
+  else out.push(el('div',{className:'stats'},timeButton('Alkoi',`${fmt(a.start)} ${clock(a.start)}`,pickStart),timeButton('Päättyi',a.end?clock(a.end):'Aseta',pickEnd)));
+  a.exercises.forEach((ex,i)=>{
+    const head=el('div',{className:'row'},el('h3',{textContent:ex.name}));
+    const tools=el('div',{className:'row'});
+    if(i){const up=btn('↑','ghost',()=>{a.exercises.splice(i-1,0,a.exercises.splice(i,1)[0]);confirmKey=null;keep();render()});up.ariaLabel='Siirrä ylemmäs';tools.append(up)}
+    tools.append(confirmBtn('ex'+i,'Poista',()=>{a.exercises.splice(i,1);keep()}));head.append(tools);
+    const card=el('section',{className:'card'},head);
+    ex.sets.forEach((x,j)=>{
+      const del=btn('Poista sarja','ghost',()=>{ex.sets.splice(j,1);keep();render()});
+      card.append(el('div',{className:'set'},el('div',{className:'row'},el('strong',{textContent:`Sarja ${j+1}`}),del),
+        slider(x,'kg',cfg().step,100,`${ex.name} sarja ${j+1} paino`,'kg',`k${i}-${j}`),
+        slider(x,'reps',1,30,`${ex.name} sarja ${j+1} toistot`,'×',`r${i}-${j}`)));
+    });
+    card.append(btn('+ Sarja','',()=>{ex.sets.push({...(ex.sets[ex.sets.length-1]||{kg:'',reps:cfg().reps})});keep();render()}));
+    out.push(card);
+  });
+  out.push(btn('+ Lisää liike','',()=>go('pick')),btn(tpl?'Tallenna pohja':editing?'Tallenna muutokset':'Valmis, tallenna','primary',finish));
+},
+start(out){
+  out.push(btn('‹ Takaisin','ghost',()=>go('home')),el('h1',{textContent:'Aloita treeni'}));
+  state.templates.forEach(t=>{const b=btn('','item',()=>startWorkout(t));b.append(el('span',{},el('strong',{textContent:t.name}),el('br'),el('span',{className:'muted',textContent:t.exercises.map(e=>e.name).join(', ')})),el('span',{textContent:'›'}));out.push(b)});
+  out.push(btn('Tyhjä treeni','primary',()=>startWorkout()),btn('Muokkaa treenipohjia','ghost',()=>go('templates')));
+},
+templates(out){
+  out.push(btn('‹ Takaisin','ghost',()=>go('home')),el('h1',{textContent:'Treenipohjat'}));
+  state.templates.forEach(t=>out.push(el('div',{className:'card'},el('h3',{textContent:t.name}),el('span',{className:'muted',textContent:t.exercises.map(e=>`${e.name} (${e.sets.length})`).join(', ')}),
+    el('div',{className:'row'},btn('Muokkaa','',()=>editTemplate(t)),confirmBtn(t.id,'Poista',()=>{state.templates=state.templates.filter(x=>x.id!==t.id);save('templates')})))));
+  out.push(btn('+ Uusi pohja','primary',()=>editTemplate({id:'t'+Date.now(),name:'',exercises:[]},true)));
+},
+pick(out){browser(out,true)},
+moves(out){browser(out,false)},
+detail(out){
+  const list=entries(detail);
+  out.push(btn('‹ Takaisin','ghost',()=>go('moves')),el('h1',{textContent:detail}));
+  if(!list.length){out.push(el('p',{className:'muted',textContent:'Ei vielä merkintöjä. Ne näkyvät tässä, kun olet tehnyt liikkeen treenissä.'}));return}
+  out.push(el('div',{className:'stats'},tile(Math.max(...list.flatMap(x=>x.sets.map(s=>num(s.kg)))),'ennätys, kg'),tile(list.length,'kertaa tehty')));
+  if(list.length>1)out.push(chart(list));
+  list.forEach(x=>out.push(el('div',{className:'card'},el('strong',{textContent:fmt(x.start)}),el('span',{className:'muted',textContent:setsText(x.sets)}))));
+},
+history(out){
+  out.push(el('h1',{textContent:'Historia'}));
+  if(!state.history.length)out.push(el('p',{className:'muted',textContent:'Ensimmäinen treenisi näkyy tässä, kun tallennat sen.'}));
+  state.history.forEach(w=>out.push(el('section',{className:'card'},el('div',{className:'row'},el('h3',{textContent:fmt(w.start)}),
+    el('span',{className:'muted',textContent:times(w)})),
+    ...w.exercises.map(e=>el('div',{},el('strong',{textContent:e.name}),el('div',{className:'muted',textContent:setsText(e.sets)}))),
+    el('div',{className:'row'},btn('Muokkaa','',()=>{editing=copy(w);go('workout')}),btn('Tee pohja','',()=>editTemplate({id:'t'+Date.now(),name:'',exercises:w.exercises},true)),
+      confirmBtn(w.id,'Poista',()=>{state.history=state.history.filter(x=>x.id!==w.id);save(w.id)})))));
+}};
+
+function browser(out,picking){
+  if(picking)out.push(btn('‹ Takaisin','ghost',()=>go('workout')));
+  out.push(el('h1',{textContent:picking?'Lisää liike':'Liikkeet'}));
+  const list=el('div',{className:'list'});
+  const done=new Set(state.history.flatMap(w=>w.exercises.map(e=>e.name.toLowerCase())));
+  const fill=()=>{
+    const q=query.trim().toLowerCase();
+    let found=library().filter(x=>(group==='Kaikki'||x.group===group)&&x.name.toLowerCase().includes(q));
+    if(!picking)found.sort((a,b)=>done.has(b.name.toLowerCase())-done.has(a.name.toLowerCase()));
+    const rows=found.map(x=>btn('','item',()=>picking?addExercise(x.name):go('detail',x.name)));
+    rows.forEach((r,i)=>r.append(el('span',{textContent:found[i].name}),el('span',{className:'muted',textContent:found[i].group})));
+    if(picking&&q&&!library().some(x=>same(x.name,q)))rows.unshift(btn(`+ Luo oma liike: ${query.trim()}`,'',addOwn));
+    if(!rows.length)rows.push(el('p',{className:'muted',textContent:'Ei osumia.'}));
+    list.replaceChildren(...rows);
+  };
+  const search=el('input',{id:'search',value:query,maxLength:60,ariaLabel:'Hae liikettä',placeholder:picking?'Hae tai kirjoita oma liike':'Hae liikettä',oninput:e=>{query=e.target.value;fill()}});
+  search.style.background='var(--card)';
+  const extra=library().some(x=>x.group==='Muut')?['Muut']:[];
+  out.push(search,el('div',{className:'chips'},...['Kaikki',...GROUPS,...extra].map(g=>btn(g,g===group?'on':'',()=>{group=g;render()}))),list);
+  fill();
+}
+
+function render(){
+  const [accent,on]=ACCENTS[cfg().accent]||ACCENTS.Valkoinen;
+  document.documentElement.style.setProperty('--accent',accent);document.documentElement.style.setProperty('--on',on);
+  const out=[]; views[view](out);
+  if(alertText)out.push(el('p',{className:'muted danger',textContent:alertText}));
+  if(status)out.push(el('p',{className:'muted danger',textContent:status}));
+  const tabs=[['home','Koti'],['moves','Liikkeet'],['history','Historia']];
+  const tab={start:'home',templates:'home',layout:'home',workout:editing&&!editing.template?'history':'home',pick:editing&&!editing.template?'history':'home',detail:'moves',settings:'home',weight:'home',food:'home',photos:'home',photo:'home'}[view]||view;
+  out.push(el('nav',{},...tabs.map(([v,t])=>btn(t,v===tab?'on':'',()=>{editing=null;query='';group='Kaikki';go(v)}))));
+  const focus=document.activeElement&&document.activeElement.id;
+  app.replaceChildren(...out);
+  if(focus){const f=document.getElementById(focus);if(f)f.focus()}
+}
+
+function start(){
+  try{const raw=localStorage.getItem(KEY);if(raw)state=clean(JSON.parse(raw))}
+  catch{status='Tallennettuja tietoja ei voitu lukea.'}
+  navigator.storage?.persist?.().catch(()=>{});
+  addEventListener('pagehide',()=>{if(timer)store()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(timer)store()}else if(view==='home')render()});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  render();
+  loadPhotos();
+}
+start();
+})();
+</script>
+
+</body>
+</html>
